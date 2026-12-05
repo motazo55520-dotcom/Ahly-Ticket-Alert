@@ -1,0 +1,32 @@
+name: Build Windows app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'index.html'
+      - 'electron/**'
+      - 'public/**'
+      - '.github/workflows/build-windows.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build web app
+        run: npm run build:web
+      - name: Package Windows app
+        run: npx electron-builder --win nsis portable --publish never
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ahly-Ticket-Alert-Windows
+          path: release/*
+          if-no-files-found: error

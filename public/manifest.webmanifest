@@ -3,13 +3,13 @@
   "short_name": "Ahly Alerts",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#111827",
+  "background_color": "#0c0d10",
+  "theme_color": "#101116",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

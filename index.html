@@ -73,10 +73,11 @@ h1{font-size:clamp(38px,7vw,72px);line-height:1.12;margin:17px 0 12px;font-weigh
 <div class="actions"><button class="btn btn-primary" id="enable2">تفعيل الإشعارات</button><button class="btn btn-ghost" id="test">جرّب إشعار</button></div>
 <p class="feedback" id="permission" aria-live="polite">اسمح بالإشعارات لما تظهر رسالة المتصفح.</p>
 <div class="divider"></div>
-<div class="card-title"><div class="icon">📡</div><div><h3>متابعة التذاكر</h3><p class="muted">حالة الربط الحالية</p></div></div>
-<div class="status-line"><div class="status-label"><span class="status-light"></span><span>مصدر التذاكر غير متصل</span></div><span class="status-chip">قيد التجهيز</span></div>
-<p class="muted">تم تحديد تذكرتي كقناة تيليجرام @tazkarti74 هي مصدر رصد الإعلانات السريعة. الربط الآلي بالقناة لم يتم بعد، لذلك لن يصلك تنبيه بيع وهمي.</p>
-<p class="feedback" id="monitor" aria-live="polite"></p>
+<div class="card-title"><div class="icon">📡</div><div><h3>متابعة قناة تذكرتي</h3><p class="muted">مصدر التنبيهات داخل التطبيق</p></div></div>
+<div class="status-line"><div class="status-label"><span class="status-light" id="feedDot"></span><span id="feedState">جاري الاتصال بالقناة…</span></div><span class="status-chip" id="feedTag">قيد الاتصال</span></div>
+<p class="muted">التطبيق يتابع منشورات قناة <bdi dir="ltr">@tazkarti74</bdi> ويعرض إشعارًا عند وصول منشور جديد. القناة مصدر غير رسمي؛ راجع رابط المنشور قبل اتخاذ أي إجراء.</p>
+<a class="btn btn-ghost" href="https://t.me/tazkarti74" target="_blank" rel="noopener">افتح قناة تذكرتي ↗</a>
+<p class="feedback" id="monitor" aria-live="polite">التحديث السحابي كل 5 دقائق، والتنبيهات تظهر أثناء تشغيل التطبيق.</p>
 </article>
 
 <article class="card reveal">
@@ -86,7 +87,7 @@ h1{font-size:clamp(38px,7vw,72px);line-height:1.12;margin:17px 0 12px;font-weigh
 <div class="step"><span class="step-num">٢</span><p><b>اختبر جهازك</b><br>اضغط «جرّب إشعار» وتأكد إن التنبيه ظهر عندك.</p></div>
 <div class="step"><span class="step-num">٣</span><p><b>تابع تذكرتي</b><br>استخدم الموقع الرسمي لإتمام أي حجز بنفسك.</p></div>
 </div>
-<div class="notice">مهم: إشعار التجربة للتأكد من إعدادات جهازك فقط، وليس إعلانًا عن نزول التذاكر. الحجز والدفع يتمان من خلال تذكرتي وبواسطة صاحب الحساب.</div>
+<div class="notice">مهم: تنبيهات القناة تنقل منشوراتها كما هي ولا تثبت وحدها توافر التذاكر. إشعار التجربة اختبار فقط. الحجز والدفع يتمان من خلال تذكرتي وبواسطة صاحب الحساب.</div>
 </article>
 </section>
 
@@ -165,6 +166,44 @@ $('test').addEventListener('click',async()=>{
  }catch(e){$('permission').textContent='تعذر عرض الإشعار. راجع إعدادات الجهاز والمتصفح.'}
 });
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(refresh).catch(()=>{$('permission').textContent='تعذر تجهيز خدمة الإشعارات في الخلفية.'});
+
+const FEED_URL='./telegram-feed.json';
+const FEED_KEY='ahly-telegram-last-item-v1';
+function setFeedState(ok,message){
+ const state=$('feedState'),tag=$('feedTag'),dot=$('feedDot');
+ if(state)state.textContent=message;
+ if(tag)tag.textContent=ok?'متصل':'إعادة المحاولة';
+ if(dot)dot.classList.toggle('good',!!ok);
+}
+async function pollTelegramFeed(){
+ try{
+  const response=await fetch(FEED_URL+'?t='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('feed unavailable');
+  const feed=await response.json();
+  const items=Array.isArray(feed.items)?feed.items:[];
+  setFeedState(true,items.length?'القناة متصلة — آخر تحديث وصل':'القناة متصلة — في انتظار منشورات');
+  if(!items.length)return;
+  const key=item=>String(item.id||item.url||item.title||'');
+  const newest=key(items[0]);
+  let last='';
+  try{last=localStorage.getItem(FEED_KEY)||''}catch(_){}
+  if(!last){try{localStorage.setItem(FEED_KEY,newest)}catch(_){};return;}
+  const fresh=items.filter(item=>key(item)!==last).reverse();
+  if(fresh.length&&Notification.permission==='granted'&&'serviceWorker'in navigator){
+   const reg=await navigator.serviceWorker.ready;
+   for(const item of fresh.slice(-5)){
+    const title=String(item.title||'منشور جديد من قناة تذكرتي').replace(/<[^>]*>/g,'').slice(0,100);
+    const body=String(item.content_text||item.summary||'افتح المنشور لمشاهدة التفاصيل').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+    await reg.showNotification('قناة تذكرتي | '+title,{body,icon:'./icon.svg',badge:'./icon.svg',tag:'telegram-'+key(item),data:{url:item.url||'https://t.me/tazkarti74'}});
+   }
+  }
+  try{localStorage.setItem(FEED_KEY,newest)}catch(_){}
+  if(fresh.length&&$('monitor'))$('monitor').textContent='وصل '+fresh.length+' منشور جديد من القناة.';
+ }catch(error){setFeedState(false,'تعذر جلب منشورات القناة حاليًا');}
+}
+pollTelegramFeed();
+setInterval(pollTelegramFeed,60000);
+
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 refresh();

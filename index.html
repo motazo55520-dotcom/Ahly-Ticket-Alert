@@ -101,6 +101,28 @@ h1{font-size:clamp(38px,7vw,72px);line-height:1.12;margin:17px 0 12px;font-weigh
 </div>
 <script>
 const $=id=>document.getElementById(id);
+let installPrompt=null;
+const installButton=$('install');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();installPrompt=event;installButton.hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+ installPrompt=null;installButton.hidden=true;
+ $('permission').textContent='تم تثبيت التطبيق على جهازك بنجاح ❤️';
+});
+installButton.addEventListener('click',async()=>{
+ if(installPrompt){
+  installPrompt.prompt();
+  const choice=await installPrompt.userChoice;
+  if(choice.outcome==='accepted')installButton.hidden=true;
+  installPrompt=null;
+ }else{
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('permission').textContent=ios?'على iPhone: اضغط مشاركة في Safari ثم اختر إضافة إلى الشاشة الرئيسية.':'افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  $('permission').scrollIntoView({behavior:'smooth',block:'center'});
+ }
+});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)installButton.hidden=true;
 const supported='Notification'in window;
 function refresh(){
  if(!supported){$('state').textContent='المتصفح لا يدعم الإشعارات';$('permissionTag').textContent='غير مدعوم';return}

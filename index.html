@@ -77,7 +77,7 @@ h1{font-size:clamp(38px,7vw,72px);line-height:1.12;margin:17px 0 12px;font-weigh
 <div class="status-line"><div class="status-label"><span class="status-light" id="feedDot"></span><span id="feedState">جاري الاتصال بالقناة…</span></div><span class="status-chip" id="feedTag">قيد الاتصال</span></div>
 <p class="muted">التطبيق يتابع منشورات قناة <bdi dir="ltr">@tazkarti74</bdi> ويعرض إشعارًا عند وصول منشور جديد. القناة مصدر غير رسمي؛ راجع رابط المنشور قبل اتخاذ أي إجراء.</p>
 <a class="btn btn-ghost" href="https://t.me/tazkarti74" target="_blank" rel="noopener">افتح قناة تذكرتي ↗</a>
-<p class="feedback" id="monitor" aria-live="polite">التحديث السحابي كل 5 دقائق، والتنبيهات تظهر أثناء تشغيل التطبيق.</p>
+<p class="feedback" id="monitor" aria-live="polite">محاولة تحديث سحابية كل 5 دقائق؛ التنبيهات الفورية داخل التطبيق تعمل أثناء تشغيله.</p>
 </article>
 
 <article class="card reveal">
@@ -188,7 +188,8 @@ async function pollTelegramFeed(){
   let last='';
   try{last=localStorage.getItem(FEED_KEY)||''}catch(_){}
   if(!last){try{localStorage.setItem(FEED_KEY,newest)}catch(_){};return;}
-  const fresh=items.filter(item=>key(item)!==last).reverse();
+  const lastIndex=items.findIndex(item=>key(item)===last);
+  const fresh=lastIndex>=0?items.slice(0,lastIndex).reverse():[items[0]];
   if(fresh.length&&Notification.permission==='granted'&&'serviceWorker'in navigator){
    const reg=await navigator.serviceWorker.ready;
    for(const item of fresh.slice(-5)){

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="تنبيهات تذاكر مباريات الأهلي">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<title>Ahly Ticket Alert</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26354c;--red:#c62828;--gold:#f4c95d;--muted:#9eacc0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#17263d,var(--bg) 55%);font-family:Tahoma,Arial,sans-serif;color:#f7f8fb;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:24px 16px 50px}.top{display:flex;align-items:center;gap:14px;margin:12px 0 24px}.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#e53935,#8e1515);display:grid;place-items:center;font-size:27px;box-shadow:0 8px 28px #0006}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+h1{font-size:22px;margin:0}.card{background:#131e30eF;border:1px solid var(--line);border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 35px #0003}.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#e0a52e}.priority{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#0e1828}.priority b{font-size:15px}.tag{font-size:12px;color:var(--gold)}button{border:0;border-radius:12px;padding:14px 16px;font-weight:bold;font-size:15px;cursor:pointer;background:var(--red);color:white;width:100%;margin-top:10px}button.secondary{background:#26364e}button:disabled{opacity:.55}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{font-size:13px;color:var(--muted);line-height:1.8}.pill{display:inline-block;background:#382a15;color:var(--gold);padding:5px 9px;border-radius:20px;font-size:12px}.foot{text-align:center;color:#718096;font-size:12px;margin-top:24px}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">⚽</div><div><h1>Ahly Ticket Alert</h1><div class="sub">تنبيهات تذاكر الأهلي في مكان واحد</div></div></header>
+<section class="card"><div class="status"><span class="dot" id="dot"></span><span id="state">المراقبة غير مفعّلة بعد</span></div><p class="note">التطبيق جاهز لحفظ أولويات المدرجات وإرسال إشعار تجريبي. المراقبة الحقيقية تحتاج ربط مصدر التذاكر العام وخدمة تشغيل سحابية.</p><span class="pill">الأهلي فقط</span></section>
+<section class="card"><h2 style="font-size:18px;margin:0 0 8px">أولوية المدرجات</h2>
+<div class="priority"><div><b>الثالثة شمال – سفلي</b><div class="sub">الاختيار الأول</div></div><span class="tag">01</span></div>
+<div class="priority"><div><b>الثالثة شمال – علوي</b><div class="sub">البديل عند عدم التوفر</div></div><span class="tag">02</span></div>
+</section>
+<section class="card"><h2 style="font-size:18px;margin:0 0 8px">الإشعارات</h2><div class="actions"><button id="enable">تفعيل الإشعارات</button><button class="secondary" id="test">تجربة إشعار</button></div><p class="note" id="permission">اسمح بالإشعارات من إعدادات جهازك حتى تصلك التنبيهات.</p></section>
+<section class="card"><h2 style="font-size:18px;margin:0 0 8px">حالة الخدمة</h2><p class="note">لم يتم ربط مراقبة تذكرتي أو تشغيل فحص دوري حتى الآن. لن يعرض التطبيق أن التذاكر متاحة إلا بعد التحقق من مصدر رسمي متاح للعامة.</p><button class="secondary" id="open">فتح موقع تذكرتي</button></section>
+<div class="foot">مشروع مستقل غير تابع للنادي الأهلي أو تذكرتي</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function enable(){if(!('Notification'in window)){ $('permission').textContent='هذا المتصفح لا يدعم إشعارات الويب.';return}const p=await Notification.requestPermission();$('permission').textContent=p==='granted'?'تم السماح بالإشعارات على هذا الجهاز.':'لم يتم السماح بالإشعارات.'}
+$('enable').addEventListener('click',enable);
+$('test').addEventListener('click',()=>{if(!('Notification'in window)||Notification.permission!=='granted'){ $('permission').textContent='فعّل الإشعارات أولاً.';return}new Notification('Ahly Ticket Alert',{body:'ده إشعار تجريبي. لم يتم رصد تذاكر متاحة.'})});
+$('open').addEventListener('click',()=>window.open('https://www.tazkarti.com/','_blank','noopener'));
+if('serviceWorker'in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827"><meta name="description" content="تنبيهات تذاكر مباريات الأهلي">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <title>Ahly Ticket Alert</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26354c;--red:#c62828;--gold:#f4c95d;--muted:#9eacc0}
@@ -28,5 +28,5 @@ async function enable(){if(!('Notification'in window)){ $('permission').textCont
 $('enable').addEventListener('click',enable);
 $('test').addEventListener('click',()=>{if(!('Notification'in window)||Notification.permission!=='granted'){ $('permission').textContent='فعّل الإشعارات أولاً.';return}new Notification('Ahly Ticket Alert',{body:'ده إشعار تجريبي. لم يتم رصد تذاكر متاحة.'})});
 $('open').addEventListener('click',()=>window.open('https://www.tazkarti.com/','_blank','noopener'));
-if('serviceWorker'in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker'in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

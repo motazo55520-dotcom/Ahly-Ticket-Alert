@@ -1,0 +1,33 @@
+name: Telegram channel feed
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: telegram-channel-feed
+  cancel-in-progress: true
+jobs:
+  update-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Fetch public Telegram channel feed
+        run: python scripts/update-telegram-feed.py
+      - name: Publish changed feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/telegram-feed.json
+          if git diff --cached --quiet; then
+            echo "No new Telegram posts."
+          else
+            git commit -m "Update Tazkarti Telegram feed"
+            git push
+          fi

@@ -1,7 +1,7 @@
 {
   "name": "Ahly Ticket Alert",
   "short_name": "Ahly Alerts",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#111827",
@@ -14,5 +14,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "./"
 }

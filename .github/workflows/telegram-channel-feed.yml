@@ -1,5 +1,10 @@
 name: Telegram channel feed
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update-telegram-feed.py"
+      - ".github/workflows/telegram-channel-feed.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -23,7 +28,7 @@ jobs:
       - name: Publish changed feed
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add public/telegram-feed.json
           if git diff --cached --quiet; then
             echo "No new Telegram posts."
